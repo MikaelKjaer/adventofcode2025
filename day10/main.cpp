@@ -107,21 +107,47 @@ namespace
 
   std::size_t part_one(const std::vector<instruction>& instructions)
   {
-    std::vector<std::size_t> smallest;
-    smallest.reserve(instructions.size());
+    std::vector<std::size_t> all_smallest;
+    all_smallest.reserve(instructions.size());
 
     for (const auto& instruction : instructions)
     {
-      auto smallest = std::numeric_limits<std::size_t>::max();
+      auto smallest = 100uz;
 
       auto target = instruction.machine_on_sequence;
-      for (const auto& sequence : instruction.button_sequences)
+      for (auto last_button = 0uz; last_button < instruction.button_sequences.size(); ++last_button)
       {
-        
+        auto steps = 0uz;
+        sequence_t value{};
+        for (auto button = last_button + 1uz; button != last_button; ++button)
+        {
+          if (button >= instruction.button_sequences.size())
+          {
+            button = 0uz;
+          }
+          value ^= instruction.button_sequences[button];
+          ++steps;
+
+          if (value == target)
+          {
+            if (steps < smallest)
+            {
+              smallest = steps;
+            }
+            break;
+          }
+
+          if (button == last_button)
+          {
+            break;
+          }
+        }
       }
+
+      all_smallest.emplace_back(smallest);
     }
 
-    return std::accumulate(smallest.begin(), smallest.end(), 0uz);
+    return std::accumulate(all_smallest.begin(), all_smallest.end(), 0uz);
   }
 }
 
